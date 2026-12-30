@@ -2,7 +2,7 @@
 
 All notable changes to Media Middle Manager. Versions are the git tags and GitHub releases; the project is in early testing, so expect breaking changes between versions. Dates are when the version was tagged.
 
-## Unreleased
+## 0.7.0 (2026-12-30)
 
 - **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.
 - **Suggested collections** on the Library page: make a Plex collection for a film franchise (Harry Potter, Alien...) or a blended genre (Comedy Horror, Action Comedy...) with one press. Each can optionally be updated with new films automatically (off by default).
