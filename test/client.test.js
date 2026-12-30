@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DAY, lastUse, stale, staleness, BANDS } from '../src/stale.js';
 import { statusOf } from '../src/status.js';
+import { saveKeep } from '../src/keep.js';
 import { fmtDay } from '../src/home/format.js';
 import { THEMES, LOGO_STYLES, FONTS, DEFAULT, WELCOME_MAX, normalizeAppearance, isLight, logoSvg } from '../src/themes.js';
 
@@ -129,4 +130,15 @@ test('every logo style draws an SVG in every theme', () => {
       assert.ok(!svg.includes('undefined'), `${style} / ${th.id}`);
     }
   }
+});
+
+/* ---------- keep ---------- */
+test('keeping more titles than one request takes is sent in batches', async (t) => {
+  const sizes = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    sizes.push(JSON.parse(init.body).keys.length);
+    return new Response(JSON.stringify({ keep: {} }));
+  });
+  await saveKeep(Array.from({ length: 2500 }, (_, i) => `movie:${i}`), true);
+  assert.deepEqual(sizes, [1000, 1000, 500]);
 });

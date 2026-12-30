@@ -2,6 +2,12 @@
 
 All notable changes to Media Middle Manager. Versions are the git tags and GitHub releases; the project is in early testing, so expect breaking changes between versions. Dates are when the version was tagged.
 
+## Unreleased
+
+- **Keep** and **Stop keeping** in the Library's bar for selected titles.
+- Keeping or un-keeping more than 1000 titles at once (*Select all*) now works.
+- On phones and touch screens the Delete button no longer covers the other button on a poster (the *...* menu in the Library, Keep on the Stale tab).
+
 ## 0.7.0 (2026-12-30)
 
 - **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.

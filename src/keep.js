@@ -10,6 +10,15 @@ const emit = () => subs.forEach((f) => f());
 
 const load = () => (loading ||= api.keepList().then((d) => { map = d.keep; emit(); }).catch(() => { map = map || {}; emit(); }).finally(() => { loading = null; }));
 
+// keys: a title key or a list of them. The server takes at most 1000 at a time, and "Select all" can be more than that.
+export async function saveKeep(keys, on) {
+  const list = Array.isArray(keys) ? keys : [keys];
+  for (let i = 0; i < list.length; i += 1000) {
+    map = (await api.keepSet(list.slice(i, i + 1000), on)).keep;
+    emit();
+  }
+}
+
 export function useKeep() {
   const [, tick] = useState(0);
   useEffect(() => {
@@ -22,11 +31,6 @@ export function useKeep() {
     map: map || {},
     ready: !!map,
     isKept: (key) => !!map?.[key],
-    // keys: a title key or a list of them
-    set: async (keys, on) => {
-      const d = await api.keepSet(Array.isArray(keys) ? keys : [keys], on);
-      map = d.keep;
-      emit();
-    },
+    set: saveKeep,
   };
 }
