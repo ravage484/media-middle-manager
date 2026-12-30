@@ -11,7 +11,9 @@ import { keepMap, setKeep } from './keep.js';
 import { listWidgets, widgetData, widgetAction, resetWidgetCache } from './widgets/index.js';
 import { browse, search as discoverSearch, genres as discoverGenres, titleDetails, personDetails, personLibrary, requestTitle, cancelRequest } from './discover.js';
 import { plexPayload, syncPlexData, refreshEntry, acceptPlexHook, plexTick } from './plexcache.js';
-import { keywordsPayload, startSync, stopSync, setAuto, getAuto, syncStatus, tick, acceptHook, hookToken } from './keywords.js';
+import { keywordsPayload, startSync, stopSync, setAuto, getAuto, syncStatus, tick, acceptHook, authHook, hookToken } from './keywords.js';
+import { recordKometa, lastKometaRun } from './kometa.js';
+import { listSuggestions, createSuggestion, validId, setAutoUpdate } from './suggestions.js';
 import { snapshot, restoreFrom, DATA, securityInfo } from './db.js';
 import { getPrefs, setPrefs } from './prefs.js';
 import { log, note, requestLog, readLog, LOG_FILE } from './log.js';
@@ -46,7 +48,9 @@ app.use((req, res, next) => {
 // Bodies are parsed before anyone is signed in, so the default limit is small. Only the (authenticated) import may be large.
 const smallJson = express.json({ limit: '100kb' });
 const bigJson = express.json({ limit: '20mb' }); // an import can carry a long history
-app.use((req, res, next) => (req.method === 'POST' && req.path === '/api/import' ? next() : smallJson(req, res, next)));
+const kometaJson = express.json({ limit: '5mb' }); // a run report names every collection; read only once its token has passed
+const OWN_PARSER = new Set(['/api/import', '/api/hooks/kometa']);
+app.use((req, res, next) => (req.method === 'POST' && OWN_PARSER.has(req.path) ? next() : smallJson(req, res, next)));
 app.use(requestLog); // first, so refused and failed requests are seen too
 app.use('/api', sameOrigin);
 authRoutes(app); // /api/auth/* handles its own access rules
@@ -59,6 +63,15 @@ app.post('/api/hooks/library', (req, res) => {
 app.post('/api/hooks/plex', express.raw({ type: () => true, limit: '2mb' }), (req, res) => {
   const code = acceptPlexHook(req);
   res.status(code).json(code === 200 ? { ok: true } : { error: { 401: 'Wrong token', 404: 'Not found', 429: 'Too many attempts' }[code] });
+});
+// Kometa's webhooks: the same secret token; only counts and error text are kept (see kometa.js).
+app.post('/api/hooks/kometa', (req, res, next) => {
+  const code = authHook(req);
+  if (code !== 200) return res.status(code).json({ error: code === 429 ? 'Too many attempts' : 'Wrong token' });
+  next();
+}, kometaJson, (req, res) => {
+  recordKometa(req.body);
+  res.json({ ok: true });
 });
 app.use('/api', requireAuth); // everything below needs a signed-in user
 
@@ -166,6 +179,8 @@ app.put('/api/keywords/auto', wrap(async (req, res) => {
   res.json(syncStatus());
 }));
 
+app.get('/api/kometa', (req, res) => res.json({ token: hookToken(), last: lastKometaRun() }));
+
 // Plex's "..." menu for a title: what it is in (collections, playlists, watched), and changing that.
 app.get('/api/plex/item', wrap(async (req, res) => {
   let key; try { key = cleanKeys([req.query.key])[0]; } catch { return bad(res, 'Expected a title'); }
@@ -180,6 +195,22 @@ app.post('/api/plex/act', wrap(async (req, res) => {
   const result = await plexAct(key, b);
   await refreshEntry(key).catch(() => {}); // the cache follows the change at once
   res.json(result);
+}));
+
+// Suggested collections, and making one (see suggestions.js).
+app.get('/api/plex/suggestions', wrap(async (req, res) => res.json(await listSuggestions())));
+app.post('/api/plex/suggestions', wrap(async (req, res) => {
+  const { id, auto } = asObject(req.body);
+  if (!validId(id)) return bad(res, 'Expected a collection');
+  note(res, `create suggested collection ${id}`);
+  res.json(await createSuggestion(id, { auto: auto === true }));
+}));
+
+app.post('/api/plex/suggestions/auto', wrap(async (req, res) => {
+  const { ratingKey, on } = asObject(req.body);
+  if (!/^\d{1,12}$/.test(String(ratingKey)) || typeof on !== 'boolean') return bad(res, 'Expected a collection and on or off');
+  note(res, `automatic updates ${on ? 'on' : 'off'} for collection ${ratingKey}`);
+  res.json(await setAutoUpdate(ratingKey, on));
 }));
 
 // Discover (through Overseerr): browse, search, one title, and asking for it. Only the last one changes anything.
