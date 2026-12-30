@@ -90,6 +90,14 @@ function Main({ auth, onSignOut, initial }) {
     window.location.reload(); // lists already loaded were filtered the old way
   };
   useEffect(() => { try { localStorage.setItem('navCollapsed', collapsed ? '1' : '0'); } catch { /* ignore */ } }, [collapsed]);
+  // A dot on the way to Settings when there is a newer release. Asked again on each tab change, and hourly for a page left open.
+  const [hasUpdate, setHasUpdate] = useState(false);
+  useEffect(() => {
+    const look = () => api.about().then((s) => setHasUpdate(!!s.update?.latest)).catch(() => {});
+    look();
+    const id = setInterval(look, 3600000);
+    return () => clearInterval(id);
+  }, [tab]);
 
   return (
     <div className={`shell ${collapsed ? 'collapsed' : ''}`}>
@@ -99,11 +107,15 @@ function Main({ auth, onSignOut, initial }) {
           <span className="label">Media Middle Manager</span>
         </button>
         <nav>
-          {TABS.map(([id, label, icon]) => (
-            <button key={id} className={tab === id ? 'active' : ''} onClick={() => go(id)} title={label} aria-label={label}>
-              <Icon>{icon}</Icon><span className="label">{label}</span>
-            </button>
-          ))}
+          {TABS.map(([id, label, icon]) => {
+            const dot = id === 'settings' && hasUpdate;
+            const name = dot ? `${label} (update available)` : label;
+            return (
+              <button key={id} className={tab === id ? 'active' : ''} onClick={() => go(id)} title={name} aria-label={name}>
+                <span className={dot ? 'navicon updot' : 'navicon'}><Icon>{icon}</Icon></span><span className="label">{label}</span>
+              </button>
+            );
+          })}
         </nav>
         {!auth.authDisabled && (
           <button className="collapse" onClick={onSignOut} title={`Sign out (${auth.username})`} aria-label="Sign out">
@@ -132,12 +144,12 @@ function Main({ auth, onSignOut, initial }) {
       </nav>
       <main>
         {/* Tabs stay mounted once opened, so search, selection and scroll survive switching */}
-        <div hidden={tab !== 'home'}><Home active={tab === 'home'} onNavigate={navigate} welcome={appearance.welcome} /></div>
+        <div hidden={tab !== 'home'}><Home active={tab === 'home'} onNavigate={navigate} welcome={appearance.welcome} hasUpdate={hasUpdate} /></div>
         <div hidden={tab !== 'library'}><Library goSettings={() => go('settings')} appearance={appearance} preset={libPreset} /></div>
         {visited.has('discover') && <div hidden={tab !== 'discover'}><Discover goSettings={() => go('settings')} preset={findPreset} /></div>}
         {visited.has('stale') && <div hidden={tab !== 'stale'}><Stale /></div>}
         {tab === 'history' && <History />}
-        {tab === 'settings' && <Settings appearance={appearance} setAppearance={setAppearance} showAdult={showAdult} setShowAdult={chooseAdult} auth={auth} onSignOut={onSignOut} />}
+        {tab === 'settings' && <Settings hasUpdate={hasUpdate} appearance={appearance} setAppearance={setAppearance} showAdult={showAdult} setShowAdult={chooseAdult} auth={auth} onSignOut={onSignOut} />}
       </main>
     </div>
   );

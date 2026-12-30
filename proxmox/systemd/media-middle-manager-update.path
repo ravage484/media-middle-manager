@@ -1,0 +1,9 @@
+# The "Update now" button: the app, which cannot change its own files, leaves this file, and systemd starts the service of the same name.
+[Unit]
+Description=Watch for an update request from Media Middle Manager
+
+[Path]
+PathExists=/opt/media-middle-manager_data/update-request
+
+[Install]
+WantedBy=multi-user.target
