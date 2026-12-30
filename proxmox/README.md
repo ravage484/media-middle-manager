@@ -7,9 +7,9 @@ Files for installing Media Middle Manager in its own LXC container, written for 
 | `ct/mediamiddlemanager.sh` | Runs on the Proxmox host: creates the container, and handles updates |
 | `install/mediamiddlemanager-install.sh` | Runs inside the new container |
 | `ct/headers/mediamiddlemanager` | The banner. Only needed if the app is ever submitted to the community-scripts repositories; this engine does not read it from here |
+| `frontend/public/json/media-middle-manager.json` | Website metadata, also only for a submission |
 
 **The file names have no hyphens on purpose.** The engine derives them from the app name with the spaces removed (`Media Middle Manager` becomes `mediamiddlemanager`), and it looks for exactly `install/mediamiddlemanager-install.sh` and `ct/mediamiddlemanager.sh` (the latter for the `update` command). A hyphenated name makes the install fail with "Could not fetch install/mediamiddlemanager-install.sh".
-| `frontend/public/json/media-middle-manager.json` | Website metadata, also only for a submission |
 
 The engine lives in its own repository (`community-scripts/core`) and can load the `ct/` and `install/` scripts from any location via `COMMUNITY_SCRIPTS_URL`. That is how this project uses it, so **no fork of the community-scripts repository is needed**.
 
@@ -26,7 +26,7 @@ The engine lives in its own repository (`community-scripts/core`) and can load t
 2. **Publish a release.** The installer downloads the latest *release*, not the default branch:
 
    ```bash
-   gh release create v0.1.0 --repo ravage484/media-middle-manager --title "v0.1.0" --notes "First test release"
+   gh release create vX.Y.Z --repo ravage484/media-middle-manager --title "vX.Y.Z" --notes "Release notes here"
    ```
 3. Push any script changes to `main` first, because the host script fetches the install script from `main`.
 
@@ -61,7 +61,8 @@ Run the same command again, or `update` in the container console. It does these,
 3. **If there is not:** restarts the service, so it runs on the updated Node.js and packages.
 
 Node 22, not 24, because the database module (`better-sqlite3` 11.x) has prebuilt binaries only up to Node 22. Moving to Node 24 needs a newer `better-sqlite3` first.
- According to the engine's source, `update` is a small script written into the container at install time that already contains your `COMMUNITY_SCRIPTS_URL`, so it fetches `ct/mediamiddlemanager.sh` from your repo. If it ever does not, run the full command above instead.
+
+According to the engine's source, `update` is a small script written into the container at install time that already contains your `COMMUNITY_SCRIPTS_URL`, so it fetches `ct/mediamiddlemanager.sh` from your repo. If it ever does not, run the full command above instead.
 
 ## Notes
 
@@ -72,7 +73,7 @@ Node 22, not 24, because the database module (`better-sqlite3` 11.x) has prebuil
 - The database is SQLite through `better-sqlite3`, a native module. It ships prebuilt binaries for current Node versions, and the install script also installs `build-essential` and `python3` so it can compile the module if no prebuilt one matches (for example on ARM).
 - The service runs as its own unprivileged user, `mmm`, not root, and only `/opt/media-middle-manager_data` (mode 700) is writable by it. The unit also sets `NoNewPrivileges`, an empty capability set and `UMask=0077`. It deliberately does not use mount-namespace options such as `ProtectSystem` or `PrivateTmp`, which can stop a service from starting inside an unprivileged LXC container. You can add them if your container supports them (`nesting=1`).
 - Forgot your password? Run the reset **as the service user**, so the database files stay owned by it: `cd /opt/media-middle-manager && runuser -u mmm -- env DATA_DIR=/opt/media-middle-manager_data npm run reset-password -- admin "new password"`. Running it as root would leave root-owned files in the data folder that the service could no longer write.
-- Failed logins are logged with the client address: `journalctl -u media-middle-manager | grep "\[auth\]"`.
+- Failed logins are logged with the client address: `journalctl -u media-middle-manager | grep "\[auth\]"`. The same log is also in the app under Settings > Logs, and as a file at `/opt/media-middle-manager_data/logs/mmm.log`.
 
 ## Hardening a container that was installed before this
 

@@ -1,0 +1,55 @@
+# Changelog
+
+All notable changes to Media Middle Manager. Versions are the git tags and GitHub releases; the project is in early testing, so expect breaking changes between versions. Dates are when the version was tagged.
+
+## Unreleased
+
+- Unit tests (`npm test`) for key encryption, sign-in, import and export, the Keep list, preferences, the log and the browser-side helpers.
+- Added LICENSE (MIT), CHANGELOG and CONTRIBUTING, and brought the README, SECURITY and Proxmox documents up to date.
+
+## 0.5.1 (2026-11-01)
+
+- **Logs tab** under Settings: read the server log in the app, filter by level, area and text, follow it live, and download the file.
+- Proxmox installer and update command move the container to Node.js 22 and keep it on its newest patch.
+
+## 0.5.0 (2026-10-30)
+
+- Structured logging to the console and a rotating file (`DATA_DIR/logs/mmm.log`), with `LOG_LEVEL`, `MMM_LOG_FORMAT` and `MMM_LOG_FILE`.
+- History now records queue actions (removing or blocklisting a download) as well as deletions.
+- Per-account preference for showing adult content (hidden by default), and more appearance settings.
+- A downloading status on titles, and faster Cover Flow.
+
+## 0.4.0 (2026-10-27)
+
+- Overseerr 4K requests and cancelling a request.
+- Cover Flow on Home and Discover; cast and actor search.
+- New themes, a scale for the Stale list, local-time release dates and clearer status labels.
+
+## 0.3.1 (2026-10-26)
+
+- The library is warmed in the background so the first load is quicker.
+- Updated Proxmox helper script header.
+
+## 0.3.0 (2026-10-25)
+
+- **Discover** tab: search, browse and request through Overseerr.
+- **Stale** tab of titles nobody has watched in a while, with a **Keep** list to leave titles out of it.
+- **Home** with Dashboard and Media layouts and per-service widgets.
+- Phone layout with a bottom tab bar.
+- Tdarr as a service (connection test), and trailers in a title's window.
+
+## 0.2.0 (2026-10-24)
+
+- Keywords from Overseerr as a library filter, kept current by a check, a schedule or a webhook.
+- Delete individual episodes.
+- Plex data cache with Collections and Playlists filters, and Recommendations on a title's window.
+- Security hardening and user-management improvements.
+
+## 0.1.1 (2026-10-21)
+
+- Restore a database backup from another install using that install's key.
+- Proxmox helper script updated for the current community-scripts engine.
+
+## 0.1.0 (2026-10-21)
+
+First release: browse the merged Radarr and Sonarr library, delete across Overseerr, Radarr/Sonarr and qBittorrent, History, SQLite storage with encrypted API keys, sign-in, and database backup and restore.

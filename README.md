@@ -88,6 +88,12 @@ It started with the part that is hardest to do by hand, **keeping the library ti
 **Back up and move**
 - Export your settings to a JSON file and import them into another install (see [Import and export](#import-and-export)).
 
+**Settings**
+- **Services**, **Library sync**, **Appearance**, **Delete defaults**, **Import / Export**, **Account**, **Logs** and **About**.
+- **Account** also has the switch for showing adult content (hidden by default in Discover, search and Home) and the password change.
+- **Logs** shows the server's log like a file in an editor, newest line at the bottom. Filter by level and area, search the text, switch on *Live* to follow it, and download the whole file. See [Logs](#logs).
+- **About** shows the app and server versions and warns when the page is older than the server (reload to fix it).
+
 ## What Delete does
 
 For each selected title, in this order:
@@ -140,7 +146,7 @@ The `proxmox/` folder has a [community-scripts](https://github.com/community-scr
 
 ### Manual
 
-Requires Node.js 20 or newer.
+Requires Node.js 20 or newer. **Node.js 22 is recommended** (it is what the Proxmox installer uses). Not Node 24 yet: the database module, `better-sqlite3` 11.x, has no prebuilt binary for Node 24, so there it would need a compiler toolchain, or a newer `better-sqlite3`.
 
 ```bash
 git clone https://github.com/ravage484/media-middle-manager.git
@@ -161,6 +167,14 @@ npm run dev
 
 The UI runs on <http://localhost:5173> with hot reload, and proxies `/api` to the server on port 3001.
 
+### Tests
+
+```bash
+npm test
+```
+
+Unit tests use Node's built-in test runner (no extra dependencies) and a throwaway data folder, so they never touch your real database. They cover the encryption of stored keys, sign-in and login lockout, import and export, the Keep list and preferences, the log, and the cleaning of data that comes from other services. See [CONTRIBUTING.md](CONTRIBUTING.md#tests).
+
 ## Configuration
 
 Everything is configured in the UI under **Settings**. The server is configured with environment variables:
@@ -178,6 +192,7 @@ Everything is configured in the UI under **Settings**. The server is configured 
 | `LOG_LEVEL` | `info` | `error`, `warn`, `info` or `debug`. `info` logs changes and failures; `debug` also logs every read (the dashboard polls every few seconds) |
 | `MMM_LOG_FORMAT` | `text` | `json` writes one JSON object per line, for log shippers |
 | `MMM_LOG_FILE` | `true` | `false` logs to the console only. Otherwise lines also go to `DATA_DIR/logs/mmm.log` (5 files of up to 5 MB) |
+| `MMM_HOOK_DELAY_MS`, `MMM_PLEX_HOOK_DELAY_MS`, `MMM_NEW_CHECK_MS`, `MMM_SCHEDULER_MS` | `5000`, `30000`, from Settings, `60000` | Timing of the keyword and Plex-cache updates (webhook settle time, new-title check interval, scheduler tick). Meant for testing; the defaults are right for normal use |
 
 Where each service's credentials come from:
 
@@ -216,6 +231,8 @@ One line per event, to the console (Docker and systemd pick it up) and to `DATA_
 What is logged: every change you make (with who made it and what it was), failed requests with the reason, sign-ins and failed sign-ins (with the address, for fail2ban), a service or widget that stops answering (once, then again when it recovers), startup, and crashes. Removing or blocklisting a download from the queue is also recorded in the **History** tab.
 
 What is never logged: passwords, API keys, request bodies, and query strings, so what you search for stays private.
+
+To read it without a shell, open **Settings > Logs**: it shows the newest 300 lines with syntax colouring, filtered by level (errors, warnings and up, info and up, everything), by area (`http`, `auth`, `widget`...) and by a piece of text, and **Download** saves the current log file. Viewing the log is only recorded at the `debug` level. If `MMM_LOG_FILE=false`, the tab says so and only the console has the log.
 
 ### Encryption of API keys
 
@@ -331,17 +348,42 @@ Browser (React)  ->  /api  ->  Express  ->  Radarr / Sonarr / Overseerr / qBitto
 | `GET /api/episodes`, `POST /api/episodes/plan`, `POST /api/episodes/delete` | List a show's episodes, preview, and run a per-episode delete |
 | `GET /api/history` | Deletion history |
 | `GET/PUT /api/services`, `POST /api/services/test` | Manage and test connections |
+| `GET /api/details`, `GET /api/recommendations`, `GET /api/library/person` | A title's window, its recommendations, and what you own by a cast member |
+| `GET /api/discover`, `/discover/search`, `/discover/genres`, `/discover/title`, `/discover/person`; `POST /api/discover/request`, `/discover/unrequest` | Discover, and requesting through Overseerr |
+| `GET /api/widgets`, `/api/widgets/data`; `POST /api/widgets/action` | Home widgets and their named actions |
+| `GET/POST /api/keep` | The Keep list |
+| `GET /api/downloads` | Download state of titles, for the posters |
+| `GET/PUT /api/prefs` | Per-account preferences (such as showing adult content) |
+| `GET /api/keywords`, `POST /api/keywords/sync`, `/keywords/stop`, `/keywords/webhook/token`; `PUT /api/keywords/auto` | Keyword sync |
+| `GET /api/plex/item`, `/plex/cache`; `POST /api/plex/sync`, `/plex/act` | Plex data and actions |
+| `POST /api/hooks/library`, `/api/hooks/plex` | Webhooks from Radarr/Sonarr and Plex (secret token, no sign-in) |
+| `GET /api/logs`, `/api/logs/download` | The server log (Settings > Logs) |
+| `GET /api/about`, `/api/security` | Versions, and the security summary |
 | `GET /api/export`, `POST /api/import` | Export and import settings (JSON) |
 | `GET /api/backup/db`, `POST /api/restore` | Download and restore a whole-database backup |
 
 ### Project layout
 
 ```
-server/        Express API (lib.js: service clients and the delete workflow, db.js: SQLite, auth.js: sign-in)
-src/           React app (Library, Detail, DeleteDialog, Settings, themes, ...)
+server/        Express API
+  index.js       routes, security headers, static files
+  lib.js         service clients and the delete workflow
+  db.js          SQLite and schema migrations
+  auth.js        sign-in, sessions, login throttling
+  secrets.js     encryption of stored API keys
+  log.js         the log file and the Logs tab's reader
+  discover.js, details.js, recommendations.js, tmdb.js   Discover, title windows and recommendations
+  keywords.js, plex.js, plexcache.js, keep.js, prefs.js, episodes.js, tdarr.js
+  widgets/       Home widget registry, one file per service
+src/           React app (Home, Library, Discover, Stale, History, Settings, themes, ...)
+  home/          Home dashboard and widget views
 public/        Favicon and service logos
+test/          Unit tests (npm test)
+docs/          Design notes (Tdarr) and logo artwork
 proxmox/       Proxmox VE helper script files
 ```
+
+Other documents: [SECURITY.md](SECURITY.md) (reporting a vulnerability), [proxmox/README.md](proxmox/README.md) (container installer), [docs/tdarr-integration.md](docs/tdarr-integration.md) (planned Tdarr work).
 
 ## FAQ
 
@@ -359,9 +401,9 @@ No. Plex only reports plays for the account that owns the token. Use Tautulli fo
 
 ## Roadmap
 
-- Search and request new media (through Overseerr)
-- Use a tag such as `keep` to protect titles from deletion
+- Use a tag such as `keep` to protect titles from deletion (today's Keep list only hides titles from the Stale tab)
 - Edit Radarr and Sonarr tags from the library
+- Tdarr flows: visibility, per-library assignment, and gating Plex until processing finishes ([design](docs/tdarr-integration.md))
 - Multiple users and roles
 
 ## Adding widgets for a service
@@ -389,4 +431,4 @@ Service logos shown in the Settings page belong to their respective owners (Rada
 
 ## License
 
-Add a `LICENSE` file before publishing. MIT is a common choice for a project like this.
+[MIT](LICENSE), copyright 2026 [ravage484](https://github.com/ravage484). See also [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
