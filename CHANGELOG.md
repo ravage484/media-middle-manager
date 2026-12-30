@@ -9,6 +9,7 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 - **Kometa** on the Services page: point Kometa's webhooks at the app to see how its last run went.
 - A manual install with npm 12 works again. npm 12 skips dependencies' install scripts unless `package.json` allows them, which left the database module unbuilt, so the app crashed on start.
 - Vite 5 to 6.4, and a newer `semver` in the lockfile, which clears the `npm audit` warnings.
+- **Restart app** button under **Settings > About** on the Proxmox install.
 
 ## 0.6.0 (2026-12-30)
 

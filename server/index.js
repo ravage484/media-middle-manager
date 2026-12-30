@@ -19,7 +19,7 @@ import { getPrefs, setPrefs } from './prefs.js';
 import { log, note, requestLog, readLog, LOG_FILE } from './log.js';
 import { downloadStates } from './widgets/arr.js';
 import { authRoutes, requireAuth, sameOrigin, bootstrapAdmin, AUTH_DISABLED } from './auth.js';
-import { startUpdateChecks, updateInfo, requestUpdate } from './updates.js';
+import { startUpdateChecks, updateInfo, requestUpdate, canRestart } from './updates.js';
 
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const MASK = '********';
@@ -293,7 +293,14 @@ app.get('/api/logs/download', (req, res) => {
   if (!log.settings().file || !fs.existsSync(LOG_FILE)) return res.status(404).json({ error: 'There is no log file' });
   res.download(LOG_FILE, `mmm-${new Date().toISOString().slice(0, 10)}.log`, { dotfiles: 'allow' });
 });
-app.get('/api/about', (req, res) => res.json({ version: VERSION, node: process.version, update: updateInfo(VERSION) }));
+const STARTED = Date.now(); // lets the page tell that a restart has happened, however quick it was
+app.get('/api/about', (req, res) => res.json({ version: VERSION, node: process.version, started: STARTED, canRestart: canRestart(), update: updateInfo(VERSION) }));
+app.post('/api/restart', (req, res) => {
+  if (!canRestart()) return bad(res, 'Restarting from the app is not available on this install');
+  log.warn('server', 'restart requested', { user: req.user?.username });
+  res.json({ ok: true });
+  setTimeout(() => process.exit(75), 500); // once the answer is out; any non-zero code makes systemd start the app again
+});
 app.post('/api/update', wrap((req, res) => {
   requestUpdate(VERSION);
   log.info('update', 'update requested', { user: req.user?.username });

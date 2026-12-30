@@ -7,7 +7,7 @@ import path from 'node:path';
 // Read when the module loads. The folder does not exist yet: that is an install without the updater.
 const UPDATER = path.join(DATA_DIR, 'updater');
 process.env.MMM_UPDATER_DIR = UPDATER;
-const { newer, checkForUpdate, updateInfo, requestUpdate } = await import('../server/updates.js');
+const { newer, checkForUpdate, updateInfo, requestUpdate, canRestart } = await import('../server/updates.js');
 const { db } = await import('../server/db.js');
 after(() => db.close());
 
@@ -39,6 +39,18 @@ test('without the updater there is no button and no request', () => {
   assert.equal(updateInfo('0.5.1').canUpdate, false);
   assert.throws(() => requestUpdate('0.5.1'), /not available/);
   assert.ok(!fs.existsSync(request));
+});
+
+test('restart is offered only to a systemd service of an install that has the updater', () => {
+  const was = process.env.INVOCATION_ID;
+  delete process.env.INVOCATION_ID;
+  fs.mkdirSync(UPDATER, { recursive: true });
+  assert.equal(canRestart(), false);
+  process.env.INVOCATION_ID = 'a-service';
+  assert.equal(canRestart(), true);
+  fs.rmdirSync(UPDATER);
+  assert.equal(canRestart(), false);
+  if (was === undefined) delete process.env.INVOCATION_ID; else process.env.INVOCATION_ID = was;
 });
 
 test('a request is left once, and the state follows the updater', () => {

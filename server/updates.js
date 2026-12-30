@@ -57,6 +57,10 @@ function state() {
 // With sign-in turned off, anyone who can reach the port could start an update as root, so there is no button then.
 const canUpdate = () => !AUTH_DISABLED && fs.existsSync(UPDATER_DIR);
 
+// Restarting is leaving with an error and letting systemd start the app again, so it is only offered where our own install runs it as a
+// service (Restart=on-failure). Anywhere else, leaving would just stop the app.
+export const canRestart = () => !!process.env.INVOCATION_ID && fs.existsSync(UPDATER_DIR);
+
 export const updateInfo = (current) => ({ latest: newer(latest, current) ? latest : null, canUpdate: canUpdate(), state: state() });
 
 export function requestUpdate(current) {
