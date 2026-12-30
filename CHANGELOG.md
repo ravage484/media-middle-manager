@@ -2,6 +2,11 @@
 
 All notable changes to Media Middle Manager. Versions are the git tags and GitHub releases; the project is in early testing, so expect breaking changes between versions. Dates are when the version was tagged.
 
+## Unreleased
+
+- A manual install with npm 12 works again. npm 12 skips dependencies' install scripts unless `package.json` allows them, which left the database module unbuilt, so the app crashed on start.
+- Vite 5 to 6.4, and a newer `semver` in the lockfile, which clears the `npm audit` warnings.
+
 ## 0.6.0 (2026-12-30)
 
 - The app checks GitHub for a newer release (at startup and every 12 hours; `MMM_UPDATE_CHECK=false` turns it off) and says so under **Settings > About**, with a dot on Settings in the menu. On the Proxmox install there is an **Update now** button.
