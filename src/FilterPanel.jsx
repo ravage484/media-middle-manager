@@ -63,6 +63,7 @@ export default function FilterPanel({ defs, stale, size, shown, total, canClear,
       <div className="fscroll">
         {defs.map((d) => (
           <Section key={d.id} label={d.label} count={d.value.size} open={d.kind === 'chips'}>
+            {d.hint && <p className="dim">{d.hint}</p>}
             {d.kind === 'chips'
               ? <Chips options={d.options} value={d.value} onChange={d.set} />
               : <CheckList options={d.options} value={d.value} onChange={d.set} empty={d.empty} />}

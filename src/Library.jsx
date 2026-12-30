@@ -8,6 +8,8 @@ import Icon from './Icon.jsx';
 import SortTh, { sortClick } from './SortTh.jsx';
 import ItemMenu from './ItemMenu.jsx';
 import PlexListDialog from './PlexListDialog.jsx';
+import Suggestions from './Suggestions.jsx';
+import { genreGroup } from '../server/genres.js';
 import { useKeep } from './keep.js';
 import { useDownloads, DOWNLOAD_LABEL } from './downloads.js';
 import LoadingLogo from './LoadingLogo.jsx';
@@ -67,6 +69,7 @@ export default function Library({ goSettings, appearance, preset }) {
   const [instances, setInstances] = useState(empty());
   const [roots, setRoots] = useState(empty());
   const [genres, setGenres] = useState(empty());
+  const [mainSel, setMainSel] = useState(empty()); // main genre: one per title (server/genres.js)
   const [tagSel, setTagSel] = useState(empty());
   const [watches, setWatches] = useState(empty());
   const [staleDays, setStaleDays] = useState('');
@@ -82,6 +85,7 @@ export default function Library({ goSettings, appearance, preset }) {
   const [detail, setDetail] = useState(null);
   const [menu, setMenu] = useState(null); // { item, rect }: the "..." menu of one title
   const [plexList, setPlexList] = useState(null); // { kind, item, info }: choosing collections or playlists
+  const [suggest, setSuggest] = useState(false); // the suggested collections window
   const last = useRef(null);
   const [kwSel, setKwSel] = useState(empty());
   const [panel, setPanel] = useState(false); // the filters panel
@@ -111,14 +115,15 @@ export default function Library({ goSettings, appearance, preset }) {
 
   // Filter options come from the data. Drives are the root folders reported by Radarr/Sonarr.
   const opts = useMemo(() => {
-    const inst = new Map(), root = new Set(), genre = new Set(), tag = new Set();
+    const inst = new Map(), root = new Set(), genre = new Set(), main = new Set(), tag = new Set();
     for (const i of data.items) {
       i.instances.forEach((n) => { inst.set(n.serviceId, n.serviceName); root.add(n.root); });
       i.genres.forEach((g) => genre.add(g));
+      if (i.genres.length) main.add(genreGroup(i.genres));
       i.tags.forEach((g) => tag.add(g));
     }
     const tags = [...tag].sort().map((g) => [g, g]);
-    return { inst: [...inst], root: [...root].sort().map((r) => [r, r]), genre: [...genre].sort().map((g) => [g, g]), tag: [[UNTAGGED, '(no tags)'], ...tags] };
+    return { inst: [...inst], root: [...root].sort().map((r) => [r, r]), genre: [...genre].sort().map((g) => [g, g]), main: [...main].sort().map((g) => [g, g]), tag: [[UNTAGGED, '(no tags)'], ...tags] };
   }, [data.items]);
 
   // Keyword options with how many titles carry each, most common first.
@@ -160,6 +165,7 @@ export default function Library({ goSettings, appearance, preset }) {
     hasWatch && { id: 'watches', label: 'Watched', kind: 'chips', options: WATCH, value: watches, set: setWatches },
     { id: 'keep', label: 'Keep', kind: 'chips', options: [['kept', 'Kept'], ['notkept', 'Not kept']], value: keepSel, set: setKeepSel },
     { id: 'genres', label: 'Genre', kind: 'list', options: opts.genre, value: genres, set: setGenres },
+    { id: 'main', label: 'Main genre', kind: 'list', options: opts.main, value: mainSel, set: setMainSel, hint: 'One per title. Blends are their own: a horror comedy is under Comedy Horror, not Comedy or Horror.' },
     hasOverseerr && { id: 'kw', label: 'Keywords', kind: 'list', plain: true, options: kwOpts, value: kwSel, set: setKwSel, empty: 'No keywords yet. Settings > Library sync loads them from Overseerr.' },
     { id: 'tags', label: 'Tag', kind: 'list', options: opts.tag, value: tagSel, set: setTagSel },
     plexOpts.col.length > 0 && { id: 'col', label: 'Plex collection', kind: 'list', plain: true, options: plexOpts.col, value: colSel, set: setColSel },
@@ -188,8 +194,8 @@ export default function Library({ goSettings, appearance, preset }) {
     if (preset.sort && SORTS[preset.sort]) { setSort(preset.sort); setDesc(preset.desc !== false); }
   }, [preset, data.items, opts]);
 
-  const filtered = !!(actor || types.size || statuses.size || instances.size || roots.size || genres.size || tagSel.size || kwSel.size || keepSel.size || colSel.size || plSel.size || watches.size || staleDays || minGB || maxGB);
-  const clearFilters = () => { setActor(null); setKeepSel(empty()); setColSel(empty()); setPlSel(empty()); setKwSel(empty()); setTagSel(empty());setTypes(empty()); setStatuses(empty()); setInstances(empty()); setRoots(empty()); setGenres(empty()); setWatches(empty()); setStaleDays(''); setMinGB(''); setMaxGB(''); };
+  const filtered = !!(actor || types.size || statuses.size || instances.size || roots.size || genres.size || mainSel.size || tagSel.size || kwSel.size || keepSel.size || colSel.size || plSel.size || watches.size || staleDays || minGB || maxGB);
+  const clearFilters = () => { setActor(null); setKeepSel(empty()); setColSel(empty()); setPlSel(empty()); setKwSel(empty()); setTagSel(empty());setTypes(empty()); setStatuses(empty()); setInstances(empty()); setRoots(empty()); setGenres(empty()); setMainSel(empty()); setWatches(empty()); setStaleDays(''); setMinGB(''); setMaxGB(''); };
 
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -204,6 +210,7 @@ export default function Library({ goSettings, appearance, preset }) {
         && (!instances.size || i.instances.some((n) => instances.has(n.serviceId)))
         && (!roots.size || i.instances.some((n) => roots.has(n.root)))
         && (!genres.size || i.genres.some((g) => genres.has(g)))
+        && (!mainSel.size || mainSel.has(genreGroup(i.genres)))
         && (!tagSel.size || i.tags.some((g) => tagSel.has(g)) || (tagSel.has(UNTAGGED) && !i.tags.length))
         && (!kwSel.size || (kw.map[i.key] || []).some((k) => kwSel.has(k)))
         && (!keepSel.size || keepSel.has(keep.map[i.key] ? 'kept' : 'notkept'))
@@ -213,7 +220,7 @@ export default function Library({ goSettings, appearance, preset }) {
         && (!staleDays || stale(i, Number(staleDays)))
         && i.size >= min && i.size <= max)
       .sort((a, b) => (desc ? -1 : 1) * cmp(a, b));
-  }, [data.items, actor, kw.map, kwSel, keep.map, keepSel, plex.map, colSel, plSel, q, types, statuses, instances, roots, genres, tagSel, watches, staleDays, minGB, maxGB, sort, desc]);
+  }, [data.items, actor, kw.map, kwSel, keep.map, keepSel, plex.map, colSel, plSel, q, types, statuses, instances, roots, genres, mainSel, tagSel, watches, staleDays, minGB, maxGB, sort, desc]);
   const shownBytes = useMemo(() => shown.reduce((n, i) => n + i.size, 0), [shown]);
 
   // Only the current page is rendered, which keeps the DOM (and poster requests) small.
@@ -280,6 +287,9 @@ export default function Library({ goSettings, appearance, preset }) {
           ))}
         </div>
         <button className={`withicon filtersbtn ${chips.length ? 'on' : ''}`} aria-expanded={panel} onClick={() => setPanel(!panel)}><Icon name="filter" size={15} />Filters{chips.length ? ` (${chips.length})` : ''}</button>
+        {data.serviceTypes.includes('plex') && data.serviceTypes.includes('radarr') && (
+          <button className="withicon" onClick={() => setSuggest(true)} title="Suggested Plex collections"><Icon name="folder" size={15} />Suggestions</button>
+        )}
         <button className={`refreshbtn ${loading ? 'spin' : ''}`} onClick={() => load(true)} disabled={loading} title={loading ? 'Loading…' : 'Refresh the library'} aria-label="Refresh the library"><Icon name="refresh" size={17} /></button>
       </div>
 
@@ -402,6 +412,7 @@ export default function Library({ goSettings, appearance, preset }) {
           onList={(kind) => { setPlexList({ kind, item: menu.item }); setMenu(null); }}
         />
       )}
+      {suggest && <Suggestions onChanged={loadPlex} onClose={() => setSuggest(false)} />}
       {plexList && <PlexListDialog kind={plexList.kind} item={plexList.item} onChanged={loadPlex} onClose={() => setPlexList(null)} />}
 
       {dialog && (

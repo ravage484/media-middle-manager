@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import ServiceIcon from './ServiceIcon.jsx';
+import Kometa from './Kometa.jsx';
 
 const INFO = { radarr: ['Radarr', 7878], sonarr: ['Sonarr', 8989], overseerr: ['Overseerr', 5055], qbittorrent: ['qBittorrent', 8080], prowlarr: ['Prowlarr', 9696], tautulli: ['Tautulli', 8181], plex: ['Plex', 32400], tdarr: ['Tdarr', 8265] };
 // One section per service.
@@ -130,6 +131,8 @@ export default function Services() {
           </div>
         </section>
       ))}
+
+      <Kometa />
 
       {edit && <ServiceDialog initial={edit.svc} onSave={save} onClose={() => setEdit(null)} />}
     </div>

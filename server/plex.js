@@ -77,7 +77,7 @@ async function machineId(svc) {
   machine = { id, at: Date.now(), svc: svc.id };
   return id;
 }
-const uri = async (svc, ratingKey) => `server://${await machineId(svc)}/com.plexapp.plugins.library/library/metadata/${ratingKey}`;
+export const plexUri = async (svc, ratingKey) => `server://${await machineId(svc)}/com.plexapp.plugins.library/library/metadata/${ratingKey}`;
 
 /* ---------- what the menu shows for one title ---------- */
 export async function plexInfo(key) {
@@ -141,7 +141,7 @@ export async function plexAct(key, body) {
 
     case 'collection-add': {
       const m = inSection(num(body.sectionId, 'library'));
-      await api(svc, `/library/collections/${num(body.id, 'collection')}/items?${q({ uri: await uri(svc, m.ratingKey) })}`, { method: 'PUT' });
+      await api(svc, `/library/collections/${num(body.id, 'collection')}/items?${q({ uri: await plexUri(svc, m.ratingKey) })}`, { method: 'PUT' });
       return { ok: true };
     }
     case 'collection-remove': {
@@ -151,12 +151,12 @@ export async function plexAct(key, body) {
     }
     case 'collection-create': {
       const m = inSection(num(body.sectionId, 'library'));
-      const r = await api(svc, `/library/collections?${q({ type: m.type === 'movie' ? 1 : 2, title: title(body.title), smart: 0, sectionId: m.sectionId, uri: await uri(svc, m.ratingKey) })}`, { method: 'POST' });
+      const r = await api(svc, `/library/collections?${q({ type: m.type === 'movie' ? 1 : 2, title: title(body.title), smart: 0, sectionId: m.sectionId, uri: await plexUri(svc, m.ratingKey) })}`, { method: 'POST' });
       return { ok: true, id: asList(r)[0]?.ratingKey ?? null };
     }
 
     case 'playlist-add': {
-      await api(svc, `/playlists/${num(body.id, 'playlist')}/items?${q({ uri: await uri(svc, matches[0].ratingKey) })}`, { method: 'PUT' });
+      await api(svc, `/playlists/${num(body.id, 'playlist')}/items?${q({ uri: await plexUri(svc, matches[0].ratingKey) })}`, { method: 'PUT' });
       return { ok: true };
     }
     case 'playlist-remove': {
@@ -167,7 +167,7 @@ export async function plexAct(key, body) {
       return { ok: true, removed: items.length };
     }
     case 'playlist-create': {
-      const r = await api(svc, `/playlists?${q({ type: 'video', title: title(body.title), smart: 0, uri: await uri(svc, matches[0].ratingKey) })}`, { method: 'POST' });
+      const r = await api(svc, `/playlists?${q({ type: 'video', title: title(body.title), smart: 0, uri: await plexUri(svc, matches[0].ratingKey) })}`, { method: 'POST' });
       return { ok: true, id: asList(r)[0]?.ratingKey ?? null };
     }
     default: throw userError('Unknown action');

@@ -4,6 +4,9 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 
 ## Unreleased
 
+- **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.
+- **Suggested collections** on the Library page: make a Plex collection for a film franchise (Harry Potter, Alien...) or a blended genre (Comedy Horror, Action Comedy...) with one press. Each can optionally be updated with new films automatically (off by default).
+- **Kometa** on the Services page: point Kometa's webhooks at the app to see how its last run went.
 - Unit tests (`npm test`) for key encryption, sign-in, import and export, the Keep list, preferences, the log and the browser-side helpers.
 - Added LICENSE (MIT), CHANGELOG and CONTRIBUTING, and brought the README, SECURITY and Proxmox documents up to date.
 

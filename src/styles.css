@@ -186,6 +186,12 @@ table.list { width: 100%; border-collapse: collapse; }
 .filebtn:hover { background: var(--panel2); }
 .form input[type=radio] { padding: 0; }
 .dialog.small { width: min(460px, 100%); }
+.suggestions { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding-right: 10px; }
+.suggestions section { display: flex; flex-direction: column; gap: 12px; }
+.suggestions h3 { margin: 0; font-size: 15px; }
+.suggestion { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.suggestion > div { flex: 1 1 260px; } /* narrower than this, the box and button go below */
+.suggestion > button, .suggestion > label { flex: none; white-space: nowrap; }
 /* Title window: a hero with the backdrop, then the overview and seasons on the left and an info card on the right. */
 .dialog.detail { width: min(1240px, 96vw); height: min(92vh, 940px); max-height: 92vh; padding: 0; gap: 0; overflow: hidden; position: relative; }
 .hero { position: relative; flex: none; min-height: 250px; padding: 56px 28px 14px; z-index: 1; display: flex; align-items: flex-end; color: #fff; background: var(--panel) center 22% / cover no-repeat; }
