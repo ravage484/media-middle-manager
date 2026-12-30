@@ -23,6 +23,7 @@ See the [Security section of the README](README.md#security) for the full list. 
 - API keys are encrypted at rest (AES-256-GCM). The server must decrypt them to use them, so this protects the database file and backups, not a compromised running server.
 - The app speaks plain HTTP. If anything outside your LAN can reach it, put it behind a reverse proxy that terminates HTTPS.
 - The log (Settings > Logs, `DATA_DIR/logs/mmm.log`) never contains passwords, API keys, request bodies or query strings, and is only readable through the app by a signed-in user (with `MMM_AUTH_DISABLED`, by whoever your proxy lets through).
+- On the Proxmox install, a signed-in user can press **Update now**, which makes a root-owned systemd unit run `update`: it runs the scripts on this repository's `main` branch and the community-scripts engine, and installs the latest release. Nothing the browser sends reaches that command. The button is off with `MMM_AUTH_DISABLED`.
 - Until the first account is created, whoever reaches the page first can create it. Set `MMM_ADMIN_USER` and `MMM_ADMIN_PASSWORD` to avoid that window.
 
 ## Out of scope

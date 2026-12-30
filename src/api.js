@@ -27,6 +27,7 @@ export const api = {
   exportData: (secrets, history) => fetch(`/api/export?secrets=${secrets ? 1 : 0}&history=${history ? 1 : 0}`).then(j),
   importData: (data, options) => send('POST', '/api/import', { data, options }),
   about: () => fetch('/api/about').then(j),
+  update: () => send('POST', '/api/update', {}),
   security: () => fetch('/api/security').then(j),
   details: (key) => fetch(`/api/details?key=${encodeURIComponent(key)}`).then(j),
   plexItem: (key) => fetch(`/api/plex/item?key=${encodeURIComponent(key)}`).then(j),

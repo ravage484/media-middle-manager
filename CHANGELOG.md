@@ -7,6 +7,11 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 - **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.
 - **Suggested collections** on the Library page: make a Plex collection for a film franchise (Harry Potter, Alien...) or a blended genre (Comedy Horror, Action Comedy...) with one press. Each can optionally be updated with new films automatically (off by default).
 - **Kometa** on the Services page: point Kometa's webhooks at the app to see how its last run went.
+
+## 0.6.0 (2026-12-30)
+
+- The app checks GitHub for a newer release (at startup and every 12 hours; `MMM_UPDATE_CHECK=false` turns it off) and says so under **Settings > About**, with a dot on Settings in the menu. On the Proxmox install there is an **Update now** button.
+- The Proxmox update command builds the new release next to the running one and swaps only if the build worked, so a failed update leaves the old version running. Existing containers need one `update` from the console to get the button.
 - Unit tests (`npm test`) for key encryption, sign-in, import and export, the Keep list, preferences, the log and the browser-side helpers.
 - Added LICENSE (MIT), CHANGELOG and CONTRIBUTING, and brought the README, SECURITY and Proxmox documents up to date.
 

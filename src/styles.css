@@ -24,6 +24,10 @@ code, .path { font-family: ui-monospace, monospace; font-size: 12px; color: var(
 .side nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .side button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; background: none; text-align: left; white-space: nowrap; }
 .side button svg { flex: none; }
+.side .navicon { display: inline-flex; flex: none; }
+/* a newer release is out */
+.updot { position: relative; }
+.updot::after { content: ''; position: absolute; top: -3px; right: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--panel); }
 .side button:hover:not(:disabled) { background: var(--panel2); }
 .side nav button.active { background: var(--accent); color: var(--on-accent); }
 .side .collapse { color: var(--dim); }

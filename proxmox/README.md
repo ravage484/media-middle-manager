@@ -6,6 +6,7 @@ Files for installing Media Middle Manager in its own LXC container, written for 
 |---|---|
 | `ct/mediamiddlemanager.sh` | Runs on the Proxmox host: creates the container, and handles updates |
 | `install/mediamiddlemanager-install.sh` | Runs inside the new container |
+| `systemd/` | The units behind the **Update now** button, copied into the container by the install and update scripts |
 | `ct/headers/mediamiddlemanager` | The banner. Only needed if the app is ever submitted to the community-scripts repositories; this engine does not read it from here |
 | `frontend/public/json/media-middle-manager.json` | Website metadata, also only for a submission |
 
@@ -54,11 +55,23 @@ The engine prefers local files when they exist. The container still downloads th
 
 ## Updating
 
-Run the same command again, or `update` in the container console. It does these, in order:
+Press **Update now** under Settings > About in the app, or run `update` in the container console. Either does these, in order:
 
 1. **Updates the container's system packages** (`apt upgrade`) and **Node.js 22 to its newest patch**, every time, even when the app has no new release. A container installed on an older Node (20, which no longer gets security fixes) is moved up to 22, and the database module is rebuilt for it.
-2. **If there is a new release:** stops the service, downloads it, rebuilds and starts it.
+2. **If there is a new release:** downloads it to `/opt/media-middle-manager.new` and builds it there while the old version keeps running. Only if that worked is the service stopped, the folders swapped and the service started. A failed update leaves the old version running, and the next `update` tries again.
 3. **If there is not:** restarts the service, so it runs on the updated Node.js and packages.
+
+The replaced version stays in `/opt/media-middle-manager.old` until the next update. If a new version builds but does not run, put the old one back:
+
+```bash
+systemctl stop media-middle-manager && mv /opt/media-middle-manager /opt/media-middle-manager.bad && mv /opt/media-middle-manager.old /opt/media-middle-manager && systemctl start media-middle-manager
+```
+
+### The Update now button
+
+The app runs as the `mmm` user and cannot update itself. The button writes an empty file, `/opt/media-middle-manager_data/update-request`; `media-middle-manager-update.path` sees it and starts `media-middle-manager-update.service`, which runs `update` unattended as root and records how it went in `/var/lib/media-middle-manager-update/status`. If an update fails, `journalctl -u media-middle-manager-update` says why. An unattended update stops rather than ask when the container has less than 1 GB of RAM or its disk is more than 80% full.
+
+A container installed before the button existed gets it the next time you run `update` from the console, once a release that has it is out.
 
 Node 22, not 24, because the database module (`better-sqlite3` 11.x) has prebuilt binaries only up to Node 22. Moving to Node 24 needs a newer `better-sqlite3` first.
 

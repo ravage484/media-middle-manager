@@ -19,6 +19,7 @@ import { getPrefs, setPrefs } from './prefs.js';
 import { log, note, requestLog, readLog, LOG_FILE } from './log.js';
 import { downloadStates } from './widgets/arr.js';
 import { authRoutes, requireAuth, sameOrigin, bootstrapAdmin, AUTH_DISABLED } from './auth.js';
+import { startUpdateChecks, updateInfo, requestUpdate } from './updates.js';
 
 const { version: VERSION } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const MASK = '********';
@@ -292,7 +293,12 @@ app.get('/api/logs/download', (req, res) => {
   if (!log.settings().file || !fs.existsSync(LOG_FILE)) return res.status(404).json({ error: 'There is no log file' });
   res.download(LOG_FILE, `mmm-${new Date().toISOString().slice(0, 10)}.log`, { dotfiles: 'allow' });
 });
-app.get('/api/about', (req, res) => res.json({ version: VERSION, node: process.version }));
+app.get('/api/about', (req, res) => res.json({ version: VERSION, node: process.version, update: updateInfo(VERSION) }));
+app.post('/api/update', wrap((req, res) => {
+  requestUpdate(VERSION);
+  log.info('update', 'update requested', { user: req.user?.username });
+  res.json(updateInfo(VERSION));
+}));
 
 // Whole-database backup. API keys inside it are encrypted, but the password hash is not, so keep it private.
 app.get('/api/backup/db', wrap((req, res) => {
@@ -346,6 +352,7 @@ const port = process.env.PORT || 3001;
 const host = process.env.MMM_HOST || undefined; // e.g. 127.0.0.1 when a reverse proxy on the same machine is the only client
 app.listen(port, host, () => {
   warmLibrary(); // so the first page load after a start finds the library ready
+  startUpdateChecks();
   log.info('server', `Media Middle Manager ${VERSION} listening on http://${host || 'localhost'}:${port}`, { node: process.version, data: DATA, services: getServices().length });
   const l = log.settings();
   log.info('server', 'logging', { level: l.level, format: l.format, file: l.file || 'off' });
