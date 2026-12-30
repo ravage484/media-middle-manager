@@ -152,6 +152,8 @@ The server asks GitHub for the latest release when it starts and every 12 hours 
 
 On the Proxmox install, **Update now** on that page does what `update` in the container console does, including the system and Node.js updates, and the page reloads when the new version is running. The app cannot change its own files: it leaves a request that a root-owned systemd unit acts on (see [proxmox/README.md](proxmox/README.md#updating)). There is no button when sign-in is turned off (`MMM_AUTH_DISABLED=true`). Manual installs see the notice and update by hand.
 
+**Restart app**, on the same page, restarts the app itself (not the container): the server exits and systemd starts it again. It is only shown on the Proxmox install.
+
 ### Manual
 
 Requires Node.js 20 or newer. **Node.js 22 is recommended** (it is what the Proxmox installer uses). Not Node 24 yet: the database module, `better-sqlite3` 11.x, has no prebuilt binary for Node 24, so there it would need a compiler toolchain, or a newer `better-sqlite3`.

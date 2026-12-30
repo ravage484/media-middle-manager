@@ -28,6 +28,7 @@ export const api = {
   importData: (data, options) => send('POST', '/api/import', { data, options }),
   about: () => fetch('/api/about').then(j),
   update: () => send('POST', '/api/update', {}),
+  restart: () => send('POST', '/api/restart', {}),
   security: () => fetch('/api/security').then(j),
   details: (key) => fetch(`/api/details?key=${encodeURIComponent(key)}`).then(j),
   plexItem: (key) => fetch(`/api/plex/item?key=${encodeURIComponent(key)}`).then(j),

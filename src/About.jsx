@@ -6,6 +6,7 @@ export default function About() {
   const [server, setServer] = useState(null);
   const [asked, setAsked] = useState(false); // "Update now" was clicked on this page
   const [error, setError] = useState('');
+  const [restarting, setRestarting] = useState(null); // when the process being replaced started
   useEffect(() => { api.about().then(setServer).catch(() => setServer({ error: true })); }, []);
   const stale = server?.version && server.version !== VERSION; // a cached page from before the server was updated
   const u = server?.update;
@@ -27,6 +28,27 @@ export default function About() {
     try { const next = await api.update(); setAsked(true); setServer((s) => ({ ...s, update: next })); } catch (e) { setError(e.message); }
   };
 
+  // The page reloads once a new process answers. One that has not after a minute is not coming back by itself.
+  useEffect(() => {
+    if (!restarting) return undefined;
+    const began = Date.now();
+    const id = setInterval(() => {
+      if (Date.now() - began > 60000) {
+        setRestarting(null);
+        setError('The app has not come back. Check it in the container with journalctl -u media-middle-manager.');
+        return;
+      }
+      api.about().then((s) => { if (s.started !== restarting) window.location.reload(); }).catch(() => {}); // no answer yet
+    }, 1000);
+    return () => clearInterval(id);
+  }, [restarting]);
+
+  const restart = async () => {
+    if (!window.confirm('Restart the app?\n\nAnything it is doing right now, such as a delete or a sync, is cut off.')) return;
+    setError('');
+    try { await api.restart(); setRestarting(server.started); } catch (e) { setError(e.message); }
+  };
+
   return (
     <div className="sgroup">
       <h3>Media Middle Manager</h3>
@@ -37,6 +59,7 @@ export default function About() {
         <div><dt>Source</dt><dd><a href={REPO} target="_blank" rel="noopener noreferrer">github.com/ravage484/media-middle-manager</a></dd></div>
         <div><dt>Releases</dt><dd><a href={`${REPO}/releases`} target="_blank" rel="noopener noreferrer">Release notes and downloads</a></dd></div>
       </dl>
+      {server?.canRestart && !updating && <p><button onClick={restart} disabled={!!restarting}>{restarting ? 'Restarting…' : 'Restart app'}</button></p>}
       {u?.latest && !updating && (
         <div className="notice">
           <p>Version {u.latest.replace(/^v/, '')} is available. <a href={`${REPO}/releases/tag/${u.latest}`} target="_blank" rel="noopener noreferrer">Release notes</a></p>
