@@ -10,6 +10,7 @@ const SERVICES = {
   qbittorrent: ['#2f67ba', '#ffffff', <><circle cx="12" cy="12" r="9" /><path d="M12 7v10M8 13l4 4 4-4" /></>],
   plex: ['#e5a00d', '#1f1500', <path d="M8 4l9 8-9 8" strokeWidth="3.5" />],
   tdarr: ['#0b2a5c', '#38e0f0', <><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M8 12h8M13 9l3 3-3 3" /></>],
+  kometa: ['#7b2ff7', '#ffffff', <><circle cx="15" cy="9" r="4" /><path d="M11.5 11L4 16M12.5 13L8 20M10 8.5L4 10" /></>],
   tautulli: ['#dba01e', '#2a1d00', <path d="M5 20v-8M12 20V5M19 20v-9" strokeWidth="3" />],
 };
 

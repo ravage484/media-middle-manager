@@ -2,6 +2,8 @@ import { getLibrary, getServices, api } from './lib.js';
 import { plexService, plexIndex, matchRows, plexInfo, plexPass } from './plex.js';
 import { getPlexMap, plexMetaKeys, setPlexMeta, replacePlexMeta, getSetting, setSetting } from './db.js';
 import { getAuto, authHook, newEvery, schedulePeriod } from './keywords.js';
+import { updateCollections } from './suggestions.js';
+import { log } from './log.js';
 
 /*
  * What Plex says about each library title (is it in Plex, watched, which collections and playlists), kept in the database so the
@@ -78,6 +80,7 @@ export async function syncPlexData({ trigger = 'manual' } = {}) {
     setSetting('plex.lastFull', new Date().toISOString());
     mine.total = items.length;
     mine.found = Object.values(entries).filter((e) => e.found).length;
+    await updateCollections({ fresh: false }).catch((e) => log.warn('collections', 'update failed', { err: e.message })); // films new to Plex
   } catch (e) {
     mine.lastError = String(e.message).slice(0, 200);
   } finally {
@@ -131,6 +134,7 @@ export function acceptPlexHook(req) {
 /* ---------- the scheduler: the same switches as the keywords ---------- */
 const TICK = Number(process.env.MMM_SCHEDULER_MS) || 60000;
 let lastNewCheck = 0;
+let lastKeptCheck = 0;
 
 export async function plexTick() {
   try {
@@ -145,6 +149,11 @@ export async function plexTick() {
       const have = plexMetaKeys();
       const { items } = await getLibrary(false);
       if (items.some((i) => !have.has(i.key))) await syncPlexData({ trigger: 'new' }); // a title no sync has seen yet
+    }
+    // A film can reach Plex well after Radarr lists it, so the collections made here are checked on their own.
+    if (now - lastKeptCheck >= newEvery()) {
+      lastKeptCheck = now;
+      await updateCollections();
     }
   } catch { /* the next tick tries again */ }
 }

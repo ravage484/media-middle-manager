@@ -45,7 +45,7 @@ It started with the part that is hardest to do by hand, **keeping the library ti
 **Browse**
 - Poster library built from every Radarr and Sonarr instance you connect (1080p and 4K servers are merged into one title).
 - Tile, grid and list views, with paging (250 titles per page by default).
-- Search, plus multi-select filters for type, status, instance, drive/root folder, genre and **tags** from Radarr and Sonarr.
+- Search, plus multi-select filters for type, status, instance, drive/root folder, genre and **tags** from Radarr and Sonarr. **Main genre** files each title under just one, by a fixed ranking with blends such as Comedy Horror and Action Comedy as their own ([server/genres.js](server/genres.js)).
 - Sort by total size, size per episode, episode count, title, date added, year, **rating**, last watched or play count. Rating is one score per title from Radarr/Sonarr (a movie's IMDb or TMDB score, whichever has more votes; a show's Sonarr score), weighted by vote count so one perfect vote does not top the list, shown in the list view's Rating column and on tiles while sorted by it. Find what is eating your disks.
 - Size range filter and a running total for whatever the filters match.
 - Click a title for a details window styled like a request page: a backdrop header with an availability badge, the overview and tags, **ratings** (IMDb, TMDB, Rotten Tomatoes and Metacritic for movies from Radarr; TMDB and Rotten Tomatoes for shows from Overseerr, or Sonarr's single unnamed score when Overseerr is not set up), shown with their logos, status, release or air dates, runtime, language, network or studio, external links (IMDb, TMDB, TheTVDB), a **Trailer** button that plays the trailer in a pop-out player (with a *Watch on YouTube* link for trailers that cannot be embedded), and each instance's folder. For a show, every season is listed as an expandable bar with its episode count and whether it is available, partially available or missing.
@@ -55,6 +55,7 @@ It started with the part that is hardest to do by hand, **keeping the library ti
 
 **Plex actions from each title** (optional)
 - Hover a poster (or use the last column in the list view) and click the **...** button for a menu like Plex's own, without anything that plays: **Add to collection...**, **Add to playlist...**, **Mark as watched / unwatched**, **Refresh metadata** and **Analyze**, plus **Details** and **Delete...**.
+- **Suggestions** on the Library page lists film franchises (from Radarr's collection data) and blended genres with two or more films in Plex and no collection of that name, and makes one with a press. Tick **Update automatically** (off by default, and changeable later) to have a collection made this way get new films: checked after each read of Plex and at the new-title check interval, only ever adding, so a film you take out stays out. Collections made by hand or by Kometa are never changed.
 - The collection and playlist windows list what exists, with the title's current ones ticked. Tick to add, untick to remove, or create a new one with the title already in it. Smart collections and playlists are not offered, because Plex fills them itself.
 - A title is found in Plex by its TMDB or TVDB id (or title and year). If it is in more than one Plex library, such as Movies and a second movie library, watched state, refresh and analyze are applied to each, and collections are chosen per library.
 - Watched state and playlists belong to the account the Plex token is for (the server owner, normally).
@@ -137,6 +138,7 @@ Other things to know:
 | Tautulli / Plex | Optional | No watch history filters; no Plex rescan |
 | Prowlarr | Optional | Nothing. Connection test only |
 | Tdarr | Optional | Nothing yet. Connection test only (see [docs/tdarr-integration.md](docs/tdarr-integration.md) for the plan) |
+| Kometa | Optional | Shows how its last run went. Nothing to add here: paste the webhook address from the Services page into Kometa's `config.yml` |
 
 ## Install
 
@@ -363,7 +365,9 @@ Browser (React)  ->  /api  ->  Express  ->  Radarr / Sonarr / Overseerr / qBitto
 | `GET/PUT /api/prefs` | Per-account preferences (such as showing adult content) |
 | `GET /api/keywords`, `POST /api/keywords/sync`, `/keywords/stop`, `/keywords/webhook/token`; `PUT /api/keywords/auto` | Keyword sync |
 | `GET /api/plex/item`, `/plex/cache`; `POST /api/plex/sync`, `/plex/act` | Plex data and actions |
-| `POST /api/hooks/library`, `/api/hooks/plex` | Webhooks from Radarr/Sonarr and Plex (secret token, no sign-in) |
+| `POST /api/hooks/library`, `/api/hooks/plex`, `/api/hooks/kometa` | Webhooks from Radarr/Sonarr, Plex and Kometa (secret token, no sign-in) |
+| `GET`, `POST /api/plex/suggestions`; `POST /api/plex/suggestions/auto` | Suggested collections, making one, and switching its automatic updates |
+| `GET /api/kometa` | The last Kometa run it reported, and the webhook token |
 | `GET /api/logs`, `/api/logs/download` | The server log (Settings > Logs) |
 | `GET /api/about`, `/api/security` | Versions, and the security summary |
 | `GET /api/export`, `POST /api/import` | Export and import settings (JSON) |
@@ -381,7 +385,7 @@ server/        Express API
   log.js         the log file and the Logs tab's reader
   updates.js     the release check and the Update now request
   discover.js, details.js, recommendations.js, tmdb.js   Discover, title windows and recommendations
-  keywords.js, plex.js, plexcache.js, keep.js, prefs.js, episodes.js, tdarr.js
+  keywords.js, plex.js, plexcache.js, keep.js, prefs.js, episodes.js, tdarr.js, kometa.js, suggestions.js, genres.js
   widgets/       Home widget registry, one file per service
 src/           React app (Home, Library, Discover, Stale, History, Settings, themes, ...)
   home/          Home dashboard and widget views
@@ -435,7 +439,7 @@ Add the file to the list in `server/widgets/index.js`. The kinds are `status`, `
 
 ## Credits and trademarks
 
-Service logos shown in the Settings page belong to their respective owners (Radarr, Sonarr, Prowlarr, Overseerr, qBittorrent, Plex, Tautulli, Tdarr), and so do the rating marks shown in a title's window (IMDb, TMDB, Rotten Tomatoes, Metacritic; the artwork comes from the CC0 [Simple Icons](https://simpleicons.org) set) and are used only to identify those services. This project is not affiliated with or endorsed by any of them.
+Service logos shown in the Settings page belong to their respective owners (Radarr, Sonarr, Prowlarr, Overseerr, qBittorrent, Plex, Tautulli, Tdarr, Kometa), and so do the rating marks shown in a title's window (IMDb, TMDB, Rotten Tomatoes, Metacritic; the artwork comes from the CC0 [Simple Icons](https://simpleicons.org) set) and are used only to identify those services. This project is not affiliated with or endorsed by any of them.
 
 ## License
 

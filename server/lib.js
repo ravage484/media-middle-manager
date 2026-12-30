@@ -224,8 +224,10 @@ async function buildLibrary() {
         const it = map.get(key) || {
           key, type, title: m.title, year: m.year, tmdbId: m.tmdbId, tvdbId: m.tvdbId,
           poster: img?.remoteUrl || null, backdrop: fan?.remoteUrl || null, overview: m.overview, added: m.added,
-          size: 0, hasFile: false, monitored: false, instances: [], genres: m.genres || [], episodes: 0, tags: [], rating: null,
+          size: 0, hasFile: false, monitored: false, instances: [], genres: m.genres || [], episodes: 0, tags: [], rating: null, franchise: null,
         };
+        // The TMDB collection Radarr says a movie belongs to (older versions call its title "name").
+        if (movie && m.collection?.tmdbId) it.franchise ??= { id: m.collection.tmdbId, name: m.collection.title || m.collection.name || '' };
         it.tags = [...new Set([...it.tags, ...tags])].sort();
         it.size += size;
         it.episodes += m.statistics?.episodeFileCount || 0;

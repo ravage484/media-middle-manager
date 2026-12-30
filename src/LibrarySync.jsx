@@ -87,7 +87,7 @@ export default function LibrarySync() {
             It works as an <code>X-Webhook-Token</code> header too.
             {st.hook.lastReceived ? ` Last call received ${when(st.hook.lastReceived)}.` : ' Nothing received yet.'}
           </p>
-          <button onClick={() => { if (confirm('Make a new token? The old address stops working, so Radarr and Sonarr need the new one.')) run(api.keywordNewToken); }}>New token…</button>
+          <button onClick={() => { if (confirm('Make a new token? The old address stops working, so Radarr, Sonarr and anything else using it (Plex, Kometa) need the new one.')) run(api.keywordNewToken); }}>New token…</button>
         </div>
       )}
 
