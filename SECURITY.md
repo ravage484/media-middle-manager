@@ -22,6 +22,7 @@ See the [Security section of the README](README.md#security) for the full list. 
 - Every API call needs a signed-in session; passwords are hashed with scrypt, sessions are `HttpOnly` and `SameSite=Strict`, and failed logins are throttled and logged.
 - API keys are encrypted at rest (AES-256-GCM). The server must decrypt them to use them, so this protects the database file and backups, not a compromised running server.
 - The app speaks plain HTTP. If anything outside your LAN can reach it, put it behind a reverse proxy that terminates HTTPS.
+- The log (Settings > Logs, `DATA_DIR/logs/mmm.log`) never contains passwords, API keys, request bodies or query strings, and is only readable through the app by a signed-in user (with `MMM_AUTH_DISABLED`, by whoever your proxy lets through).
 - Until the first account is created, whoever reaches the page first can create it. Set `MMM_ADMIN_USER` and `MMM_ADMIN_PASSWORD` to avoid that window.
 
 ## Out of scope
