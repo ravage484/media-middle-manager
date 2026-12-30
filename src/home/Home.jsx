@@ -36,7 +36,7 @@ function Hero({ w, active, onOpenTitle }) {
   return <CoverFlow items={items} onOpen={onOpenTitle} label={w.title} />;
 }
 
-export default function Home({ active, onNavigate, welcome }) {
+export default function Home({ active, onNavigate, welcome, hasUpdate }) {
   const { widgets, err } = useManifest();
   const [view, setView] = useState(readView);
   const [openChip, setOpenChip] = useState(null);
@@ -77,7 +77,7 @@ export default function Home({ active, onNavigate, welcome }) {
       <div className="homehead">
         <h2 className="ptitle2">{welcome?.trim() || 'Home'}</h2>
         <span className="spacer" />
-        <button className="icon homegear" onClick={() => onNavigate('settings')} aria-label="Settings" title="Settings">
+        <button className={`icon homegear ${hasUpdate ? 'updot' : ''}`} onClick={() => onNavigate('settings')} aria-label={hasUpdate ? 'Settings (update available)' : 'Settings'} title={hasUpdate ? 'Settings (update available)' : 'Settings'}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" /><circle cx="15" cy="12" r="2" /><circle cx="9" cy="18" r="2" /></svg>
         </button>
         <div className="seg" role="group" aria-label="Home view">

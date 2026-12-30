@@ -4,7 +4,7 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 
 ## Unreleased
 
-- The app checks GitHub for a newer release (at startup and every 12 hours; `MMM_UPDATE_CHECK=false` turns it off) and says so under **Settings > About**. On the Proxmox install there is an **Update now** button.
+- The app checks GitHub for a newer release (at startup and every 12 hours; `MMM_UPDATE_CHECK=false` turns it off) and says so under **Settings > About**, with a dot on Settings in the menu. On the Proxmox install there is an **Update now** button.
 - The Proxmox update command builds the new release next to the running one and swaps only if the build worked, so a failed update leaves the old version running. Existing containers need one `update` from the console to get the button.
 - Unit tests (`npm test`) for key encryption, sign-in, import and export, the Keep list, preferences, the log and the browser-side helpers.
 - Added LICENSE (MIT), CHANGELOG and CONTRIBUTING, and brought the README, SECURITY and Proxmox documents up to date.

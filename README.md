@@ -146,7 +146,7 @@ The `proxmox/` folder has a [community-scripts](https://github.com/community-scr
 
 ### Updates
 
-The server asks GitHub for the latest release when it starts and every 12 hours after that, and **Settings > About** says when a newer one is out, with a link to its release notes. The request carries nothing about your install beyond what any web request does (your address); set `MMM_UPDATE_CHECK=false` to never make it.
+The server asks GitHub for the latest release when it starts and every 12 hours after that, and **Settings > About** says when a newer one is out, with a link to its release notes. A dot on **Settings** in the menu (on a phone, the gear on Home) and on the **About** tab points you there. The request carries nothing about your install beyond what any web request does (your address); set `MMM_UPDATE_CHECK=false` to never make it.
 
 On the Proxmox install, **Update now** on that page does what `update` in the container console does, including the system and Node.js updates, and the page reloads when the new version is running. The app cannot change its own files: it leaves a request that a root-owned systemd unit acts on (see [proxmox/README.md](proxmox/README.md#updating)). There is no button when sign-in is turned off (`MMM_AUTH_DISABLED=true`). Manual installs see the notice and update by hand.
 
