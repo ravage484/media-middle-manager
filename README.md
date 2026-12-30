@@ -144,6 +144,12 @@ Other things to know:
 
 The `proxmox/` folder has a [community-scripts](https://github.com/community-scripts/ProxmoxVE) style installer that creates an unprivileged Debian LXC with Node.js, builds the app and runs it as a systemd service. See [proxmox/README.md](proxmox/README.md). It is untested on a real host, so expect to fix something on the first run.
 
+### Updates
+
+The server asks GitHub for the latest release when it starts and every 12 hours after that, and **Settings > About** says when a newer one is out, with a link to its release notes. The request carries nothing about your install beyond what any web request does (your address); set `MMM_UPDATE_CHECK=false` to never make it.
+
+On the Proxmox install, **Update now** on that page does what `update` in the container console does, including the system and Node.js updates, and the page reloads when the new version is running. The app cannot change its own files: it leaves a request that a root-owned systemd unit acts on (see [proxmox/README.md](proxmox/README.md#updating)). There is no button when sign-in is turned off (`MMM_AUTH_DISABLED=true`). Manual installs see the notice and update by hand.
+
 ### Manual
 
 Requires Node.js 20 or newer. **Node.js 22 is recommended** (it is what the Proxmox installer uses). Not Node 24 yet: the database module, `better-sqlite3` 11.x, has no prebuilt binary for Node 24, so there it would need a compiler toolchain, or a newer `better-sqlite3`.
@@ -187,6 +193,7 @@ Everything is configured in the UI under **Settings**. The server is configured 
 | `MMM_ADMIN_USER`, `MMM_ADMIN_PASSWORD` | unset | Create the first account at startup instead of using the setup page (only used while no account exists) |
 | `MMM_AUTH_DISABLED` | `false` | `true` turns sign-in off. Only for use behind a proxy that already authenticates users |
 | `MMM_HOST` | all interfaces | Address to listen on, for example `127.0.0.1` when a reverse proxy on the same machine is the only client |
+| `MMM_UPDATE_CHECK` | `true` | `false` stops the app asking GitHub whether there is a newer release (see [Updates](#updates)) |
 | `MMM_REGION` | `US` | Two-letter country whose streaming providers are shown in a title's window |
 | `MMM_TRUST_PROXY` | `false` | `true` when behind a reverse proxy, so the real client IP is used for login throttling and HTTPS is detected |
 | `LOG_LEVEL` | `info` | `error`, `warn`, `info` or `debug`. `info` logs changes and failures; `debug` also logs every read (the dashboard polls every few seconds) |
@@ -372,6 +379,7 @@ server/        Express API
   auth.js        sign-in, sessions, login throttling
   secrets.js     encryption of stored API keys
   log.js         the log file and the Logs tab's reader
+  updates.js     the release check and the Update now request
   discover.js, details.js, recommendations.js, tmdb.js   Discover, title windows and recommendations
   keywords.js, plex.js, plexcache.js, keep.js, prefs.js, episodes.js, tdarr.js
   widgets/       Home widget registry, one file per service

@@ -1,0 +1,14 @@
+# Runs `update`, unattended, as root. Nothing in the request file is read: that it exists is the whole message.
+# How it went goes into a folder only root can write, where the app reads it.
+[Unit]
+Description=Update Media Middle Manager
+
+[Service]
+Type=oneshot
+Environment=PHS_SILENT=1
+Environment=HOME=/root
+Environment=TERM=linux
+ExecStartPre=/bin/sh -c 'echo running > /var/lib/media-middle-manager-update/status'
+ExecStartPre=/bin/rm -f /opt/media-middle-manager_data/update-request
+ExecStart=/bin/bash /usr/bin/update
+ExecStopPost=/bin/sh -c 'echo "$$SERVICE_RESULT" > /var/lib/media-middle-manager-update/status'

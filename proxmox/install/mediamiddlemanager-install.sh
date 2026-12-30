@@ -67,6 +67,14 @@ EOF
 systemctl enable -q --now media-middle-manager
 msg_ok "Created Service"
 
+# The "Update now" button (Settings > About). The units come with the release; an older release has none.
+if [[ -d /opt/media-middle-manager/proxmox/systemd ]]; then
+  cp /opt/media-middle-manager/proxmox/systemd/media-middle-manager-update.* /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable -q --now media-middle-manager-update.path
+  install -d -m 755 /var/lib/media-middle-manager-update # the app offers the button when this folder exists
+fi
+
 motd_ssh
 customize
 cleanup_lxc

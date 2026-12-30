@@ -37,6 +37,7 @@ The UI runs on <http://localhost:5173> with hot reload and proxies `/api` to the
 | `keep-prefs.test.js` | The Keep list and per-account preferences |
 | `log.test.js` | Log format, forged-line protection, the Logs tab's reader, request logging |
 | `tmdb.test.js`, `widgets-util.test.js` | The cleaning of data that comes from other services |
+| `updates.test.js` | The release check, and the Update now request and its states |
 | `client.test.js` | Browser-side helpers that are plain functions: stale scale, status badges, dates, themes |
 
 Calls to Radarr, Sonarr and the other services, and the React screens, are not covered yet. When you fix a bug or add a rule, add a test next to the ones above. The native database module is built for one Node version: if the tests fail with `NODE_MODULE_VERSION`, run `npm rebuild better-sqlite3` with the Node you test on.
