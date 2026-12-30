@@ -7,6 +7,8 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 - **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.
 - **Suggested collections** on the Library page: make a Plex collection for a film franchise (Harry Potter, Alien...) or a blended genre (Comedy Horror, Action Comedy...) with one press. Each can optionally be updated with new films automatically (off by default).
 - **Kometa** on the Services page: point Kometa's webhooks at the app to see how its last run went.
+- A manual install with npm 12 works again. npm 12 skips dependencies' install scripts unless `package.json` allows them, which left the database module unbuilt, so the app crashed on start.
+- Vite 5 to 6.4, and a newer `semver` in the lockfile, which clears the `npm audit` warnings.
 
 ## 0.6.0 (2026-12-30)
 
