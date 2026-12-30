@@ -7,9 +7,6 @@ All notable changes to Media Middle Manager. Versions are the git tags and GitHu
 - **Keep** and **Stop keeping** in the Library's bar for selected titles.
 - Keeping or un-keeping more than 1000 titles at once (*Select all*) now works.
 - On phones and touch screens the Delete button no longer covers the other button on a poster (the *...* menu in the Library, Keep on the Stale tab).
-
-## 0.7.0 (2026-12-30)
-
 - **Main genre** filter in the Library: one per title, with blends such as Comedy Horror as their own, so Comedy no longer includes horror comedies.
 - **Suggested collections** on the Library page: make a Plex collection for a film franchise (Harry Potter, Alien...) or a blended genre (Comedy Horror, Action Comedy...) with one press. Each can optionally be updated with new films automatically (off by default).
 - **Kometa** on the Services page: point Kometa's webhooks at the app to see how its last run went.
