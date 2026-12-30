@@ -38,6 +38,7 @@ The UI runs on <http://localhost:5173> with hot reload and proxies `/api` to the
 | `log.test.js` | Log format, forged-line protection, the Logs tab's reader, request logging |
 | `tmdb.test.js`, `widgets-util.test.js` | The cleaning of data that comes from other services |
 | `updates.test.js` | The release check, and the Update now request and its states |
+| `install.test.js` | Every dependency with an install script is allowed to run it |
 | `client.test.js` | Browser-side helpers that are plain functions: stale scale, status badges, dates, themes |
 
 Calls to Radarr, Sonarr and the other services, and the React screens, are not covered yet. When you fix a bug or add a rule, add a test next to the ones above. The native database module is built for one Node version: if the tests fail with `NODE_MODULE_VERSION`, run `npm rebuild better-sqlite3` with the Node you test on.
@@ -53,6 +54,7 @@ See [Project layout](README.md#project-layout) in the README. Adding a Home widg
 - **Keep secrets out of everything.** API keys, passwords and tokens stay on the server, are never sent to the browser unmasked, and never go into the log, an error message or a URL.
 - **Validate on the server.** Anything that changes a service takes ids rather than free text, goes through the validators in `server/`, and needs a confirm step in the UI when it deletes or is hard to undo.
 - **A failing service fails alone.** Show the error for that section and let the rest of the page load.
+- **A dependency with an install script** also needs its name under `allowScripts` in `package.json`, or npm 12 skips the script. A test checks this.
 - **No new dependency without a reason.** The app works offline (fonts are bundled), so avoid anything that loads from a CDN.
 - **Match the existing style** (ES modules, no TypeScript, comments that say why).
 - **Update the docs** in the same change: the README for user-visible behaviour, new environment variables or endpoints, and [CHANGELOG.md](CHANGELOG.md) under an "Unreleased" heading.
