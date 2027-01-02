@@ -61,7 +61,7 @@ See [Project layout](README.md#project-layout) in the README. Adding a Home widg
 
 ## Pull requests
 
-Branch from `main` (the maintainer works on a `dev` branch), keep each pull request to one change, and describe what it does and how you tried it. By contributing you agree your work is released under the [MIT License](LICENSE).
+Branch from `main` (the maintainer works on a `dev` branch), keep each pull request to one change, and describe what it does and how you tried it. GitHub runs `npm test` and `npm run build` on every pull request ([ci.yml](.github/workflows/ci.yml)); both should pass before merging. By contributing you agree your work is released under the [MIT License](LICENSE).
 
 ## Releasing (maintainer)
 

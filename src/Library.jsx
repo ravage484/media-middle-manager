@@ -197,6 +197,8 @@ export default function Library({ goSettings, appearance, preset }) {
   const filtered = !!(actor || types.size || statuses.size || instances.size || roots.size || genres.size || mainSel.size || tagSel.size || kwSel.size || keepSel.size || colSel.size || plSel.size || watches.size || staleDays || minGB || maxGB);
   const clearFilters = () => { setActor(null); setKeepSel(empty()); setColSel(empty()); setPlSel(empty()); setKwSel(empty()); setTagSel(empty());setTypes(empty()); setStatuses(empty()); setInstances(empty()); setRoots(empty()); setGenres(empty()); setMainSel(empty()); setWatches(empty()); setStaleDays(''); setMinGB(''); setMaxGB(''); };
 
+  // Only when filtering by Keep: otherwise marking a title would rebuild the list and jump back to the first page.
+  const keptBy = keepSel.size ? keep.map : null;
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
     const min = minGB === '' ? -Infinity : Number(minGB) * GB;
@@ -213,14 +215,14 @@ export default function Library({ goSettings, appearance, preset }) {
         && (!mainSel.size || mainSel.has(genreGroup(i.genres)))
         && (!tagSel.size || i.tags.some((g) => tagSel.has(g)) || (tagSel.has(UNTAGGED) && !i.tags.length))
         && (!kwSel.size || (kw.map[i.key] || []).some((k) => kwSel.has(k)))
-        && (!keepSel.size || keepSel.has(keep.map[i.key] ? 'kept' : 'notkept'))
+        && (!keptBy || keepSel.has(keptBy[i.key] ? 'kept' : 'notkept'))
         && (!colSel.size || (plex.map[i.key]?.collections || []).some((c) => colSel.has(c)))
         && (!plSel.size || (plex.map[i.key]?.playlists || []).some((p) => plSel.has(p)))
         && (!watches.size || [...watches].some((w) => WATCH_TEST[w](i)))
         && (!staleDays || stale(i, Number(staleDays)))
         && i.size >= min && i.size <= max)
       .sort((a, b) => (desc ? -1 : 1) * cmp(a, b));
-  }, [data.items, actor, kw.map, kwSel, keep.map, keepSel, plex.map, colSel, plSel, q, types, statuses, instances, roots, genres, mainSel, tagSel, watches, staleDays, minGB, maxGB, sort, desc]);
+  }, [data.items, actor, kw.map, kwSel, keptBy, keepSel, plex.map, colSel, plSel, q, types, statuses, instances, roots, genres, mainSel, tagSel, watches, staleDays, minGB, maxGB, sort, desc]);
   const shownBytes = useMemo(() => shown.reduce((n, i) => n + i.size, 0), [shown]);
 
   // Only the current page is rendered, which keeps the DOM (and poster requests) small.
@@ -265,6 +267,8 @@ export default function Library({ goSettings, appearance, preset }) {
     onDelete: (e) => { e.stopPropagation(); setDialog([item.key]); },
     onMenu: (e) => { e.stopPropagation(); setMenu({ item, rect: e.currentTarget.getBoundingClientRect() }); },
   });
+  const setKept = (keys, on) => { setErr(''); return keep.set(keys, on).catch((e) => setErr(e.message)); };
+  const keepSelected = (on) => setKept([...selected], on).then(() => setSelected(new Set()));
   const sortBy = (k) => sortClick(sort, desc, k, (s, d) => { setSort(s); setDesc(d); });
   const th = (k, label, className) => <SortTh k={k} label={label} sort={sort} desc={desc} onSort={sortBy} className={className} />;
   const noServices = !loading && !data.items.length && !data.errors.length && !err;
@@ -376,6 +380,8 @@ export default function Library({ goSettings, appearance, preset }) {
           <button onClick={() => setSelected(new Set(paged.map((i) => i.key)))}>Select page</button>
           <button onClick={() => setSelected(new Set(shown.map((i) => i.key)))}>Select all {shown.length} matching</button>
           <button onClick={() => setSelected(new Set())}>Clear</button>
+          {[...selected].some((k) => !keep.map[k]) && <button className="withicon" onClick={() => keepSelected(true)}><Icon name="shield" size={14} />Keep</button>}
+          {[...selected].some((k) => keep.map[k]) && <button onClick={() => keepSelected(false)}>Stop keeping</button>}
           <button className="danger" onClick={() => setDialog([...selected])}>Delete…</button>
         </div>
       )}
